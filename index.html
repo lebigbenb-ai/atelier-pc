@@ -20,10 +20,11 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--rgb)}input[type=sea
 .bad{border-left:4px solid #ff6683;padding:4px 10px;margin-bottom:10px}.bad button{display:block;margin-top:6px}
 .g{display:flex;justify-content:space-between;margin-top:10px}.bar{height:8px;background:var(--line);border-radius:5px}.bar i{display:block;height:100%;border-radius:5px;background:var(--rgb)}.on{background:#3654c9}
 @media(min-width:900px){main{grid-template-columns:1.15fr 1fr}main>div{display:grid;gap:12px}main>div:first-child{position:sticky;top:10px}main>div:first-child>section:first-child{position:static}main>div:first-child small{display:block}#v{height:52vh}}
+.tools{display:flex;gap:6px;overflow-x:auto;align-items:center}.tools>*{flex:none;white-space:nowrap}body.typing main>div:first-child>section:first-child{position:static}@media(min-width:900px){.tools{flex-wrap:wrap}}
 </style></head><body>
 <header><h1>Atelier PC</h1><small>Choisis tes pièces et regarde ton PC se monter. Sous chaque pièce, compare les prix. Aucun site n’est toujours le moins cher : vérifie aussi <a style="color:var(--rgb)" href="https://dropreference.com/fr/stock" target="_blank" rel="noopener">DropReference</a>.</small></header>
 <main><div>
-<section><div id="v"></div><p><button id="zp">Zoom +</button> <button id="zm">Zoom −</button> <button id="gl">Vitre</button> <button id="ex">Vue éclatée</button> <button id="rb">Arc-en-ciel</button> <label>Lumières <input type="color" id="rgb" value="#22d3ee"></label></p><small>Glisse pour tourner, touche une pièce pour voir son nom. Rouge : pièce à changer.</small></section>
+<section><div id="v"></div><p class="tools"><button id="zp">Zoom +</button> <button id="zm">Zoom −</button> <button id="gl">Vitre</button> <button id="ex">Vue éclatée</button> <button id="rb">Arc-en-ciel</button> <label>Lumières <input type="color" id="rgb" value="#22d3ee"></label></p><small>Glisse pour tourner, touche une pièce pour voir son nom. Rouge : pièce à changer.</small></section>
 <section><h2>Vérification</h2><div id="al" aria-live="polite"></div></section>
 </div><div>
 <section><h2>Tes composants</h2><div id="sel"></div></section>
@@ -44,13 +45,13 @@ box:['Boîtier (modèles types)',L('Compact mATX noir|1|300|155|3359061;Compact 
 const M=(t,l)=>[t,l.split(';').map(n=>({n}))];
 Object.assign(P,{fan:M('Ventilateurs','3 ventilateurs RGB 120 mm;3 ventilateurs silencieux 120 mm;5 ventilateurs RGB 120 mm'),os:M('Système','Windows 11 Famille;Windows 11 Pro;Linux (gratuit)'),scr:M('Écran','24 pouces 1080p 180 Hz;27 pouces 1440p 180 Hz;27 pouces 4K 160 Hz'),kb:M('Clavier','Clavier mécanique;Clavier à membrane;Clavier sans fil'),mouse:M('Souris','Souris gaming filaire;Souris gaming sans fil'),hs:M('Casque','Casque avec micro;Casque sans fil'),wifi:M('Wi-Fi','Carte Wi-Fi 6 PCIe;Clé USB Wi-Fi'),paste:M('Pâte thermique','Arctic MX-6;Noctua NT-H1;Thermal Grizzly Kryonaut')});
 const SHOPS=[['idealo','https://www.idealo.fr/prechcat.html?q='],['Amazon','https://www.amazon.fr/s?k='],['LDLC','https://www.ldlc.com/recherche/']];
-const $=i=>document.getElementById(i),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const $=i=>document.getElementById(i),norm=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const D={cpu:'Ryzen 5 7600',mb:'B650 mATX',gpu:'RTX 5070',ram:'32 Go DDR5',cool:'Ventirad simple tour',ssd:'SSD 1 To',psu:'650 W',box:'Moyen tour noir'};
 const S={};let res=1;
 let extra={};try{extra=JSON.parse(localStorage.extra)||{}}catch(e){}
 for(const k in extra)if(P[k])P[k][1].push(...extra[k]);
 const F={cpu:{s:'Socket (AM4, AM5, LGA1700, LGA1851)',p:'Puissance en jeu (9800X3D = 100)',w:'Consommation en watts'},mb:{s:'Socket (AM4, AM5, LGA1700, LGA1851)',r:'Mémoire (DDR4 ou DDR5)',f:'Taille (1 = mATX, 2 = ATX)'},gpu:{p:'Puissance en jeu (RTX 4090 = 100)',w:'Consommation en watts',l:'Longueur en mm'},ram:{r:'Type (DDR4 ou DDR5)',g:'Capacité en Go'},cool:{w:'Watts refroidis',h:'Hauteur en mm (55 pour un watercooling)'},ssd:{q:'Nombre de SSD'},psu:{v:'Puissance en watts'},box:{f:'Carte mère max (1 = mATX, 2 = ATX)',l:'Longueur max de carte graphique (mm)',h:'Hauteur max de ventirad (mm)'}};
-function addPart(k,name){const o={n:name};if(k==='box')o.c=3359061;for(const x in F[k]){const a=prompt(F[k][x]);if(a===null||!a.trim())return;const text=x==='s'||x==='r';const val=text?a.trim().toUpperCase():Number(a.replace(',','.'));if(!text&&!(val>0))return alert('Il faut un nombre.');o[x]=val}
+function addPart(k,name){const o={n:name};if(k==='box')o.c=3359061;for(const x in F[k]){const a=prompt(F[k][x]);if(a===null||!a.trim())return;const text=x==='s'||x==='r';const val=text?a.replace(/\s/g,'').toUpperCase():Number(a.replace(',','.'));if(!text&&!(val>0))return alert('Il faut un nombre.');o[x]=val}
 P[k][1].push(o);(extra[k]=extra[k]||[]).push(o);try{localStorage.extra=JSON.stringify(extra)}catch(e){}pick(k,P[k][1].length-1)}
 let saved={};try{saved=JSON.parse(localStorage.pc)||{}}catch(e){}
 for(const k in P){const at=n=>P[k][1].findIndex(o=>o.n===n);let i=at(saved[k]);if(i<0)i=at(D[k]);S[k]=Math.max(0,i)}
@@ -58,14 +59,14 @@ const get=k=>P[k][1][S[k]];
 function pick(k,i){S[k]=i;try{localStorage.pc=JSON.stringify(Object.fromEntries(Object.keys(S).map(x=>[x,P[x][1][S[x]].n])))}catch(e){}draw()}
 for(const k in P){const d=document.createElement('div');d.className='p';d.innerHTML=`<span>${P[k][0]} : <b id="n_${k}"></b></span><input type="search" placeholder="Écris pour chercher" aria-label="${P[k][0]}"><div class="res"></div><div class="buy" id="l_${k}"></div>`;$('sel').appendChild(d);
 const q=d.querySelector('input'),r=d.querySelector('.res');
-q.oninput=q.onfocus=()=>{r.innerHTML='';const t=norm(q.value);const found=P[k][1].map((o,i)=>[o,i]).filter(a=>norm(a[0].n).includes(t));
+q.onfocus=()=>{document.body.classList.add('typing');q.oninput()};q.onblur=()=>setTimeout(()=>{if(d.contains(document.activeElement))return;r.innerHTML='';document.body.classList.remove('typing')},300);q.oninput=()=>{r.innerHTML='';const t=norm(q.value);const found=P[k][1].map((o,i)=>[o,i]).filter(a=>norm(a[0].n).includes(t));
 found.slice(0,6).forEach(([o,i])=>{const b=document.createElement('button');b.textContent=o.n;b.onclick=()=>{q.value='';r.innerHTML='';pick(k,i)};r.appendChild(b)});
 if(t&&!found.some(a=>norm(a[0].n)===t)){const b=document.createElement('button');b.textContent='+ Ajouter « '+q.value+' »';b.onclick=()=>{const name=q.value;q.value='';r.innerHTML='';addPart(k,name)};r.appendChild(b)}
 if(found.length>6)r.insertAdjacentHTML('beforeend','<small>Écris la suite pour voir les autres.</small>')}}
 function check(){const c=get('cpu'),m=get('mb'),g=get('gpu'),r=get('ram'),q=get('cool'),b=get('box'),out=[];
 const add=(k,msg,ok)=>out.push({k,msg,i:P[k][1].findIndex(ok)});const need=Math.ceil((c.w+g.w+100)*1.25);
 if(c.s!==m.s)add('mb',`La carte mère (${m.s}) n’accepte pas ce processeur (${c.s}).`,x=>x.s===c.s&&x.f<=b.f);
-if(r.r!==m.r)add('ram',`Cette carte mère demande de la ${m.r}.`,x=>x.r===m.r&&x.g>=r.g);
+if(r.r!==m.r){const best=P.ram[1].filter(x=>x.r===m.r).sort((a,b)=>Math.abs(a.g-r.g)-Math.abs(b.g-r.g))[0];add('ram',`Cette carte mère demande de la ${m.r}.`,x=>x===best)}
 if(m.f>b.f)add('box','La carte mère ATX ne rentre pas dans ce boîtier.',x=>x.f>=m.f&&x.l>=g.l);
 if(g.l>b.l)add('box',`La carte graphique (${g.l} mm) est trop longue pour ce boîtier.`,x=>x.l>=g.l&&x.f>=m.f);
 if(q.w<c.w)add('cool','Refroidissement trop juste pour ce processeur.',x=>x.w>=c.w&&x.h<=b.h);
@@ -74,8 +75,8 @@ if(get('psu').v<need)add('psu',`Alimentation trop faible : il faut au moins ${ne
 let ren,scene,cam,ctr,comp,grp,cur,lamp,lamp2,floor,wires,tip,wake,parts=[],fans=[],glows=[],glass=true,bad=new Set(),ex=0,exT=0,rain=true,sig='';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
-const rt=tex(256,4,(g,w,h)=>{for(let i=0;i<w;i++){g.fillStyle=`hsl(${i/w*360},100%,55%)`;g.fillRect(i,0,1,h)}});rt.wrapS=THREE.RepeatWrapping;
-try{const v=$('v');ren=new THREE.WebGLRenderer({antialias:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;v.appendChild(ren.domElement);v.style.position='relative';
+let rt;try{rt=tex(256,4,(g,w,h)=>{for(let i=0;i<w;i++){g.fillStyle=`hsl(${i/w*360},100%,55%)`;g.fillRect(i,0,1,h)}});rt.wrapS=THREE.RepeatWrapping;
+const v=$('v');ren=new THREE.WebGLRenderer({antialias:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;v.appendChild(ren.domElement);v.style.position='relative';
 scene=new THREE.Scene();scene.background=tex(256,256,g=>{const a=g.createRadialGradient(128,110,10,128,128,180);a.addColorStop(0,'#343f66');a.addColorStop(1,'#060912');g.fillStyle=a;g.fillRect(0,0,256,256)});
 cam=new THREE.PerspectiveCamera(36,1,.1,100);cam.position.set(6.3,1.5,9.2);
 const es=new THREE.Scene(),flat=(geo,color,side)=>new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side}));es.add(flat(new THREE.BoxGeometry(20,20,20),0x161c30,THREE.BackSide));
@@ -87,15 +88,15 @@ floor=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.8,.2,96),new THREE.MeshSta
 ctr=new THREE.OrbitControls(cam,ren.domElement);ctr.enableDamping=true;ctr.enablePan=false;ctr.minDistance=4;ctr.maxDistance=20;ctr.maxPolarAngle=PI*.56;ctr.autoRotate=!still;ctr.autoRotateSpeed=.6;
 ctr.addEventListener('start',()=>{ctr.autoRotate=false;clearTimeout(wake)});ctr.addEventListener('end',()=>wake=setTimeout(()=>ctr.autoRotate=!still,5000));
 if(THREE.UnrealBloomPass){comp=new THREE.EffectComposer(ren,ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(1,1):undefined);comp.addPass(new THREE.RenderPass(scene,cam));comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.55,.4,.75))}
-new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight,r=Math.min(devicePixelRatio,1.75);ren.setPixelRatio(r);ren.setSize(w,h);if(comp){comp.setPixelRatio(r);comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(v);
+new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight,r=Math.min(devicePixelRatio,1.5);ren.setPixelRatio(r);ren.setSize(w,h);if(comp){comp.setPixelRatio(r);comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(v);
 const ui=(tag,css)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;background:#000a;border:1px solid var(--rgb);border-radius:8px;'+css;v.appendChild(e);return e};
 tip=ui('div','left:8px;bottom:8px;padding:6px 10px;pointer-events:none;display:none');
-const fs=ui('button','right:8px;top:8px');fs.textContent='⛶';fs.setAttribute('aria-label','Plein écran');fs.onclick=()=>{const on=v.style.position!=='fixed';v.style.cssText=on?'position:fixed;inset:0;height:100dvh;z-index:20;border-radius:0':'position:relative';fs.textContent=on?'✕':'⛶'};
+const fs=ui('button','right:8px;top:8px');fs.textContent='⛶';fs.setAttribute('aria-label','Plein écran');fs.onclick=()=>{const on=v.style.position!=='fixed';v.style.cssText=on?'position:fixed;inset:0;height:100dvh;z-index:20;border-radius:0':'position:relative';fs.textContent=on?'✕':'⛶'};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&v.style.position==='fixed')fs.onclick()});
 let dn;const el=ren.domElement;el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
 el.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=el.getBoundingClientRect(),ray=new THREE.Raycaster();ray.params.Line.threshold=0;ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);let k;for(const h of ray.intersectObject(grp,true)){let o=h.object;while(o&&!o.userData.k)o=o.parent;if(o){k=o.userData.k;break}}tip.style.display=k?'block':'none';if(k)tip.textContent=P[k][0]+' : '+get(k).n});
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);if(!grp)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-if(!still)fans.forEach(f=>f.rotation.z-=dt*14);ex+=(exT-ex)*Math.min(1,dt*4);parts.forEach(p=>p.position.fromArray(p.userData.o).multiplyScalar(ex));wires.visible=ex<.05;
+if(!still)fans.forEach(f=>f.rotation.z-=dt*14);ex+=(exT-ex)*Math.min(1,dt*4);parts.forEach(p=>p.position.fromArray(p.userData.o).multiplyScalar(ex));wires.visible=ex<.05;if(Math.abs(exT-ex)>.002)ren.shadowMap.needsUpdate=true;
 if(rain){rt.offset.x=-t*.15%1;lamp.color.setHSL(t*.12%1,1,.5);lamp2.color.setHSL((t*.12+.45)%1,1,.5)}const az=ctr.getAzimuthalAngle();if(az>1)ctr.autoRotateSpeed=.6;else if(az<.2)ctr.autoRotateSpeed=-.6;
 cam.zoom=Math.min(1,cam.aspect/1.1)*(1-ex*.28);cam.updateProjectionMatrix();ctr.update();comp?comp.render():ren.render(scene,cam)})()}
 catch(e){console.error(e);ren=null;$('v').textContent='3D indisponible sur cet appareil.'}
@@ -125,7 +126,7 @@ for(let i=0;i<9;i++){const c=rain?new THREE.Color().setHSL(i/9,.9,.6):new THREE.
 cyl(r*.3,.12,0x0b0d12,0,0,.02,{},h);fans.push(sp);return h}
 function cable(pts){mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.028,8),0x07080c,0,0,0,{metalness:.1,roughness:.7},wires)}
 function build(){if(!ren)return;if(grp){scene.remove(grp);grp.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map&&o.material.map!==rt)o.material.map.dispose();o.material.dispose()}})}grp=new THREE.Group();scene.add(grp);wires=new THREE.Group();grp.add(wires);parts=[];fans=[];glows=[];
-const now=JSON.stringify(S);if(now!==sig){sig=now;if(!still)ex=1}
+if(tip)tip.style.display='none';ren.shadowMap.needsUpdate=true;const now=JSON.stringify(S);if(now!==sig){sig=now;if(!still)ex=1}
 const b=get('box'),g=get('gpu'),m=get('mb'),q=get('cool'),col=(k,c)=>bad.has(k)?0xff3355:c;
 const W=(b.l+90)/100,H=b.f>1?4.8:4,D=(b.h+40)/100,X=-W/2,Z=-D/2,top=H/2-.3,sh=-H/2+1,sw=W-.75;
 const bc=col('box',b.c>1e7?0xe8ecf4:0x0c0e14),gloss={metalness:.75,roughness:.28},hs={metalness:.9,roughness:.25},pane={transparent:true,opacity:.11,depthWrite:false,metalness:1,roughness:.03};
@@ -152,9 +153,9 @@ for(let i=0;i<6;i++){const o=i*.06;cable([V(X+2.7+o,sh,Z+.4),V(X+2.78+o,sh+.5,Z+
 cable([V(X+gl*.8,sh,.2),V(X+gl*.85,gy-.5,.65),V(X+gl*.75,gy,Z+1.33)]);
 if(!rain){lamp.color.set($('rgb').value);lamp2.color.set($('rgb').value)}}
 const G=L('Fortnite|420|330;Valorant|750|520;Counter-Strike 2|520|400;Apex Legends|300|300;Call of Duty : Warzone|220|230;Rocket League|600|450;GTA V Enhanced|190|190;Cyberpunk 2077|140|180;Red Dead Redemption 2|140|180;Minecraft (sans shaders)|900|600','a b');
-function draw(){const list=check(),al=$('al');bad=new Set(list.map(x=>x.k));for(const k in P){$('n_'+k).textContent=get(k).n;const e=encodeURIComponent((k==='cpu'||k==='gpu'?'':P[k][0]+' ')+get(k).n);$('l_'+k).innerHTML='Prix : '+SHOPS.map(x=>`<a target="_blank" rel="noopener" href="${x[1]+e}">${x[0]}</a>`).join('')}
+function draw(){const list=check(),al=$('al');bad=new Set(list.map(x=>x.k));for(const k in P){$('n_'+k).textContent=get(k).n;const e=encodeURIComponent(({mb:'carte mère ',ram:'RAM ',psu:'alimentation PC ',box:'boîtier PC ',scr:'écran PC '}[k]||'')+get(k).n);$('l_'+k).innerHTML='Prix : '+SHOPS.map(x=>`<a target="_blank" rel="noopener" href="${x[1]+e}">${x[0]}</a>`).join('');if(get(k).n.startsWith('Linux'))$('l_'+k).innerHTML='Gratuit'}
 al.innerHTML=list.length?'':'<p>✅ Tout est compatible.</p>';
-list.forEach(x=>{const d=document.createElement('div');d.className='bad';d.textContent=x.msg;const t=document.createElement(x.i<0?'small':'button');t.textContent=x.i<0?' Change d’abord la carte mère ou le boîtier.':'Remplacer par : '+P[x.k][1][x.i].n;if(x.i>=0)t.onclick=()=>pick(x.k,x.i);d.appendChild(t);al.appendChild(d)});
+list.forEach(x=>{const d=document.createElement('div');d.className='bad';d.textContent=x.msg;const t=document.createElement(x.i<0?'small':'button');t.textContent=x.i<0?' Aucune pièce de la liste ne convient.':'Remplacer par : '+P[x.k][1][x.i].n;if(x.i>=0)t.onclick=()=>pick(x.k,x.i);d.appendChild(t);al.appendChild(d)});
 const rs=$('rs');rs.innerHTML='';[['1080p',1],['1440p',.72],['4K',.43]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.className=v===res?'on':'';b.onclick=()=>{res=v;draw()};rs.append(b,' ')});
 const blocked=list.some(x=>['mb','ram','psu','box'].includes(x.k));
 $('fps').innerHTML=blocked?'<p>Corrige d’abord les problèmes dans « Vérification ».</p>':G.map(o=>{const f=Math.round(Math.min(o.a*get('gpu').p/100*res,o.b*get('cpu').p/100)*(get('ram').g<32?.95:1)/5)*5;return `<div class="g">${o.n}<b>${f} FPS</b></div><div class="bar"><i style="width:${Math.min(100,f/2.4)}%"></i></div>`}).join('');perf(blocked);build()}
