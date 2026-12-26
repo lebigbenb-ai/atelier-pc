@@ -27,7 +27,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--rgb)}input[type=sea
 <section><h2>Vérification</h2><div id="al" aria-live="polite"></div></section>
 </div><div>
 <section><h2>Tes composants</h2><div id="sel"></div></section>
-<section><h2>FPS estimés</h2><p id="rs"></p><div id="fps"></div><p><small>Estimation en réglages élevés, sans DLSS ni FSR. Ce ne sont pas des mesures.</small></p></section>
+<section><h2>FPS estimés</h2><p id="rs"></p><div id="fps"></div><p><small>Estimation en réglages élevés, sans DLSS ni FSR. Ce ne sont pas des mesures.</small></p></section><section><h2>Autres performances</h2><div id="perf"></div><p><small>Estimations simplifiées pour comparer, pas des mesures. ▲ ▼ : ce que ton dernier changement a modifié.</small></p></section>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script>
@@ -150,6 +150,23 @@ al.innerHTML=list.length?'':'<p>✅ Tout est compatible.</p>';
 list.forEach(x=>{const d=document.createElement('div');d.className='bad';d.textContent=x.msg;const t=document.createElement(x.i<0?'small':'button');t.textContent=x.i<0?' Change d’abord la carte mère ou le boîtier.':'Remplacer par : '+P[x.k][1][x.i].n;if(x.i>=0)t.onclick=()=>pick(x.k,x.i);d.appendChild(t);al.appendChild(d)});
 const rs=$('rs');rs.innerHTML='';[['1080p',1],['1440p',.72],['4K',.43]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.className=v===res?'on':'';b.onclick=()=>{res=v;draw()};rs.append(b,' ')});
 const blocked=list.some(x=>['mb','ram','psu','box'].includes(x.k));
-$('fps').innerHTML=blocked?'<p>Corrige d’abord les problèmes dans « Vérification ».</p>':G.map(o=>{const f=Math.round(Math.min(o.a*get('gpu').p/100*res,o.b*get('cpu').p/100)*(get('ram').g<32?.95:1)/5)*5;return `<div class="g">${o.n}<b>${f} FPS</b></div><div class="bar"><i style="width:${Math.min(100,f/2.4)}%"></i></div>`}).join('');build()}
+$('fps').innerHTML=blocked?'<p>Corrige d’abord les problèmes dans « Vérification ».</p>':G.map(o=>{const f=Math.round(Math.min(o.a*get('gpu').p/100*res,o.b*get('cpu').p/100)*(get('ram').g<32?.95:1)/5)*5;return `<div class="g">${o.n}<b>${f} FPS</b></div><div class="bar"><i style="width:${Math.min(100,f/2.4)}%"></i></div>`}).join('');perf(blocked);build()}
+const MC=Object.fromEntries('3200G:3.6,5600X:11,5600G:10.5,2700X:9.8,5700X3D:12.8,8400F:11.5,8600G:11.8,8700G:15.5,7900X3D:26,9900X3D:31,i3-10100F:6,i5-10400F:8,i5-11400F:9.6,i5-11600K:11,i7-10700K:13,i7-11700K:14,i9-10900K:15.8,i9-11900K:15,i3-13100F:8.8,i5-12600K:17.5,i7-12700F:21,i7-13700F:25,i9-12900K:27,1600:6.8,2600:7.5,3100:6.4,3700X:12,5900X:21,5950X:25.5,5500:10,5500F:10.5,7500:14,7500F:14,7900X:29,7950X3D:35,9900X:32,9950X:41,i3-12100F:8.3,i3-14100F:9,i5-13600K:24,i7-12700K:22.5,i7-13700K:30,i9-13900K:38,3600:9.2,5600:10.8,5700X:13.5,5800X3D:14,7600:14.5,7700X:19.5,7800X3D:18,9600X:16.5,9700X:20,9800X3D:23,9950X3D:41,i5-12400F:12,i5-13400F:16,i5-14400F:16.5,i5-14600K:24,i7-14700K:35,i9-14900K:40,245K:25,265K:36,285K:42'.split(',').map(x=>x.split(':')));
+const before={};
+function perf(blocked){if(blocked){$('perf').innerHTML='<p>Corrige d’abord les problèmes dans « Vérification ».</p>';return}
+const c=get('cpu'),g=get('gpu'),r=get('ram'),q=get('cool'),psu=get('psu').v,fan=get('fan').n;
+const clamp=x=>Math.max(0,Math.min(100,Math.round(x))),m=+(MC[c.n.split(' ').pop()]||c.p/5)/42,mem=Math.min(1,.55+r.g/70);
+const air=(get('box').l>=400?3:0)+(fan.startsWith('5')?3:0)+(get('paste').n.includes('Kryonaut')?2:0),load=c.w/q.w;
+const note=clamp(g.p*.55+c.p*.3+Math.min(10,r.g/3.2)+5),watts=Math.round(c.w*.7+g.w+70);
+const tc=Math.min(100,Math.round(34+48*load-air)),tg=Math.round(56+g.w/18-air),db=Math.round(22+14*Math.min(1.5,load)+g.w/30+(fan.startsWith('5')?2:0)-(fan.includes('silencieux')?4:0));
+const size=get('ssd').n.match(/(\d+)\s*(Go|To)/i),go=size?size[1]*(size[2].toLowerCase()==='to'?1000:1):1000,hz=(get('scr').n.match(/(\d+)\s*Hz/)||[0,60])[1];
+const tone=(x,a,b)=>x<a?'#34d399':x<b?'#fbbf24':'#ff6683';
+const row=(t,n,u,pct,color,dir=1)=>{const d=n-(before[t]??n);before[t]=n;return `<div class="g"><span>${t}</span><b>${d?`<small style="color:${d*dir>0?'#34d399':'#ff6683'}">${d>0?'▲ +':'▼ '}${d}</small> `:''}${n}${u}</b></div>`+(pct==null?'':`<div class="bar"><i style="width:${clamp(pct)}%${color?';background:'+color:''}"></i></div>`)};
+const score=(t,x)=>row(t,clamp(x),' / 100',x);
+$('perf').innerHTML=score('Note du PC',note)+score('Montage vidéo',(m*65+g.p*.35)*mem)+score('Rendu 3D',g.p*.7+m*30)+score('Streaming en jouant',(m*50+g.p*.5+10)*mem)+score('Multitâche',Math.sqrt(m)*60+Math.min(40,r.g*.8))
++row('Température processeur',tc,' °C',tc,tone(tc,70,85),-1)+row('Température carte graphique',tg,' °C',tg,tone(tg,72,82),-1)+row('Bruit',db,' dB',db*1.6,tone(db,38,46),-1)
++row('Consommation en jeu',watts,' W',watts/8.5,tone(watts,350,550),-1)+row('Réserve de l’alimentation',psu-watts,' W',(psu-watts)/psu*100)
++row('Électricité par an (3 h par jour)',Math.round(watts*3*365/1000*.2),' €',null,'',-1)+row('Gros jeux installables',Math.floor(go*.9/100),'')+row('Images/s maximum de l’écran',+hz,'')}
+
 draw();
 </script></body></html>
