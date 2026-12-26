@@ -21,13 +21,14 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--rgb)}input[type=sea
 .g{display:flex;justify-content:space-between;margin-top:10px}.bar{height:8px;background:var(--line);border-radius:5px}.bar i{display:block;height:100%;border-radius:5px;background:var(--rgb)}.on{background:#3654c9}
 @media(min-width:900px){main{grid-template-columns:1.15fr 1fr}main>div{display:grid;gap:12px}main>div:first-child{position:sticky;top:10px}main>div:first-child>section:first-child{position:static}main>div:first-child small{display:block}#v{height:52vh}}
 .tools{display:flex;gap:6px;overflow-x:auto;align-items:center}.tools>*{flex:none;white-space:nowrap}body.typing main>div:first-child>section:first-child{position:static}@media(min-width:900px){.tools{flex-wrap:wrap}}
+.pr{display:block;margin-top:8px;color:var(--mut)}.pr input{width:100px;font-size:16px;color:#fff}.tot{font-size:20px;border-top:2px solid var(--rgb);padding-top:10px}
 </style></head><body>
 <header><h1>Atelier PC</h1><small>Choisis tes pièces et regarde ton PC se monter. Sous chaque pièce, compare les prix. Aucun site n’est toujours le moins cher : vérifie aussi <a style="color:var(--rgb)" href="https://dropreference.com/fr/stock" target="_blank" rel="noopener">DropReference</a>.</small></header>
 <main><div>
 <section><div id="v"></div><p class="tools"><button id="zp">Zoom +</button> <button id="zm">Zoom −</button> <button id="gl">Vitre</button> <button id="ex">Vue éclatée</button> <button id="rb">Arc-en-ciel</button> <label>Lumières <input type="color" id="rgb" value="#22d3ee"></label></p><small>Glisse pour tourner, touche une pièce pour voir son nom. Rouge : pièce à changer.</small></section>
 <section><h2>Vérification</h2><div id="al" aria-live="polite"></div></section>
 </div><div>
-<section><h2>Tes composants</h2><div id="sel"></div></section>
+<section><h2>Tes composants</h2><div id="sel"></div><div id="total"></div><p><small>Prix estimés en France, fin décembre 2026 (anciennes cartes graphiques : occasion). Tape le vrai prix sur chaque ligne pour corriger le total.</small></p></section>
 <section><h2>FPS estimés</h2><p id="rs"></p><div id="fps"></div><p><small>Estimation en réglages élevés, sans DLSS ni FSR. Ce ne sont pas des mesures.</small></p></section><section><h2>Autres performances</h2><div id="perf"></div><p><small>Estimations simplifiées pour comparer, pas des mesures. ▲ ▼ : ce que ton dernier changement a modifié.</small></p></section>
 </div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
@@ -57,7 +58,7 @@ let saved={};try{saved=JSON.parse(localStorage.pc)||{}}catch(e){}
 for(const k in P){const at=n=>P[k][1].findIndex(o=>o.n===n);let i=at(saved[k]);if(i<0)i=at(D[k]);S[k]=Math.max(0,i)}
 const get=k=>P[k][1][S[k]];
 function pick(k,i){S[k]=i;try{localStorage.pc=JSON.stringify(Object.fromEntries(Object.keys(S).map(x=>[x,P[x][1][S[x]].n])))}catch(e){}draw()}
-for(const k in P){const d=document.createElement('div');d.className='p';d.innerHTML=`<span>${P[k][0]} : <b id="n_${k}"></b></span><input type="search" placeholder="Écris pour chercher" aria-label="${P[k][0]}"><div class="res"></div><div class="buy" id="l_${k}"></div>`;$('sel').appendChild(d);
+for(const k in P){const d=document.createElement('div');d.className='p';d.innerHTML=`<span>${P[k][0]} : <b id="n_${k}"></b></span><input type="search" placeholder="Écris pour chercher" aria-label="${P[k][0]}"><div class="res"></div><label class="pr">Prix estimé <input type="number" min="0" inputmode="numeric" id="x_${k}" placeholder="?"> €</label><div class="buy" id="l_${k}"></div>`;$('sel').appendChild(d);const pi=d.querySelector('[type=number]');pi.oninput=()=>{const id=k+':'+get(k).n;if(pi.value==='')delete mine[id];else mine[id]=Math.max(0,+pi.value);try{localStorage.prix=JSON.stringify(mine)}catch(e){}total()};pi.onfocus=()=>document.body.classList.add('typing');pi.onblur=()=>document.body.classList.remove('typing');
 const q=d.querySelector('input'),r=d.querySelector('.res');
 q.onfocus=()=>{document.body.classList.add('typing');q.oninput()};q.onblur=()=>setTimeout(()=>{if(d.contains(document.activeElement))return;r.innerHTML='';document.body.classList.remove('typing')},300);q.oninput=()=>{r.innerHTML='';const t=norm(q.value);const found=P[k][1].map((o,i)=>[o,i]).filter(a=>norm(a[0].n).includes(t));
 found.slice(0,6).forEach(([o,i])=>{const b=document.createElement('button');b.textContent=o.n;b.onclick=()=>{q.value='';r.innerHTML='';pick(k,i)};r.appendChild(b)});
@@ -158,7 +159,7 @@ al.innerHTML=list.length?'':'<p>✅ Tout est compatible.</p>';
 list.forEach(x=>{const d=document.createElement('div');d.className='bad';d.textContent=x.msg;const t=document.createElement(x.i<0?'small':'button');t.textContent=x.i<0?' Aucune pièce de la liste ne convient.':'Remplacer par : '+P[x.k][1][x.i].n;if(x.i>=0)t.onclick=()=>pick(x.k,x.i);d.appendChild(t);al.appendChild(d)});
 const rs=$('rs');rs.innerHTML='';[['1080p',1],['1440p',.72],['4K',.43]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.className=v===res?'on':'';b.onclick=()=>{res=v;draw()};rs.append(b,' ')});
 const blocked=list.some(x=>['mb','ram','psu','box'].includes(x.k));
-$('fps').innerHTML=blocked?'<p>Corrige d’abord les problèmes dans « Vérification ».</p>':G.map(o=>{const f=Math.round(Math.min(o.a*get('gpu').p/100*res,o.b*get('cpu').p/100)*(get('ram').g<32?.95:1)/5)*5;return `<div class="g">${o.n}<b>${f} FPS</b></div><div class="bar"><i style="width:${Math.min(100,f/2.4)}%"></i></div>`}).join('');perf(blocked);build()}
+$('fps').innerHTML=blocked?'<p>Corrige d’abord les problèmes dans « Vérification ».</p>':G.map(o=>{const f=Math.round(Math.min(o.a*get('gpu').p/100*res,o.b*get('cpu').p/100)*(get('ram').g<32?.95:1)/5)*5;return `<div class="g">${o.n}<b>${f} FPS</b></div><div class="bar"><i style="width:${Math.min(100,f/2.4)}%"></i></div>`}).join('');perf(blocked);total();build()}
 const MC=Object.fromEntries('3200G:3.6,5600X:11,5600G:10.5,2700X:9.8,5700X3D:12.8,8400F:11.5,8600G:11.8,8700G:15.5,7900X3D:26,9900X3D:31,i3-10100F:6,i5-10400F:8,i5-11400F:9.6,i5-11600K:11,i7-10700K:13,i7-11700K:14,i9-10900K:15.8,i9-11900K:15,i3-13100F:8.8,i5-12600K:17.5,i7-12700F:21,i7-13700F:25,i9-12900K:27,1600:6.8,2600:7.5,3100:6.4,3700X:12,5900X:21,5950X:25.5,5500:10,5500F:10.5,7500:14,7500F:14,7900X:29,7950X3D:35,9900X:32,9950X:41,i3-12100F:8.3,i3-14100F:9,i5-13600K:24,i7-12700K:22.5,i7-13700K:30,i9-13900K:38,3600:9.2,5600:10.8,5700X:13.5,5800X3D:14,7600:14.5,7700X:19.5,7800X3D:18,9600X:16.5,9700X:20,9800X3D:23,9950X3D:41,i5-12400F:12,i5-13400F:16,i5-14400F:16.5,i5-14600K:24,i7-14700K:35,i9-14900K:40,245K:25,265K:36,285K:42'.split(',').map(x=>x.split(':')));
 const before={};
 function perf(blocked){if(blocked){$('perf').innerHTML='<p>Corrige d’abord les problèmes dans « Vérification ».</p>';return}
@@ -175,6 +176,16 @@ $('perf').innerHTML=score('Note du PC',note)+score('Montage vidéo',(m*65+g.p*.3
 +row('Température processeur',tc,' °C',tc,tone(tc,70,85),-1)+row('Température carte graphique',tg,' °C',tg,tone(tg,72,82),-1)+row('Bruit',db,' dB',db*1.6,tone(db,38,46),-1)
 +row('Consommation en jeu',watts,' W',watts/8.5,tone(watts,350,550),-1)+row('Réserve de l’alimentation',psu-watts,' W',(psu-watts)/psu*100)
 +row('Électricité par an (3 h par jour)',Math.round(watts*3*365/1000*.2),' €',null,'',-1)+row('Gros jeux installables',Math.floor(go*.9/100),'')+row('Images/s maximum de l’écran',+hz,'')}
+
+const PR=Object.fromEntries(Object.entries({
+cpu:'60,130,110,90,230,130,180,270,330,520,50,70,90,110,130,150,180,190,90,170,190,280,260,40,50,50,100,260,330,75,90,150,135,300,520,330,500,80,90,220,210,300,400,70,120,160,300,175,250,340,200,280,450,650,110,160,150,220,340,450,220,290,560',
+mb:'55,180,90,280,80,150,75,170,90,110,120,190,230,100,120,200,130,250',
+gpu:'70,60,90,90,110,160,160,200,220,1000,380,50,80,110,120,200,500,380,130,60,80,150,80,130,190,300,230,260,300,550,850,420,700,850,1100,60,150,130,220,280,330,400,450,500,650,800,200,260,70,110,280,270,420,380,550,650,1200,2500,560,800,930,1500,1950,4000,220,300,330,650,1000,750,900,1060,270,330',
+ram:'80,500,1700,140,260,300,550,1150',cool:'20,35,55,80,110',ssd:'90,160,280,500',psu:'45,60,75,95,120,160,220',box:'55,65,70,80,150',fan:'30,35,50',os:'145,259,0',scr:'130,220,400',kb:'60,20,50',mouse:'25,50',hs:'35,70',wifi:'30,20',paste:'9,10,12'}).map(([k,v])=>[k,v.split(',').map(Number)]));
+let mine={};try{mine=JSON.parse(localStorage.prix)||{}}catch(e){}
+function price(k){return mine[k+':'+get(k).n]??(PR[k]||[])[S[k]]}
+function total(){let pc=0,acc=0,miss=0;const eur=n=>n.toLocaleString('fr-FR')+' €';for(const k in P){const v=price(k),i=$('x_'+k);if(document.activeElement!==i)i.value=v??'';if(v==null)miss++;else if(['scr','kb','mouse','hs','wifi'].includes(k))acc+=v;else pc+=v}
+$('total').innerHTML=`<div class="g tot">Prix total estimé<b>${eur(pc+acc)}</b></div><div class="g"><span>dont la tour (avec système)</span><b>${eur(pc)}</b></div><div class="g"><span>dont écran et accessoires</span><b>${eur(acc)}</b></div>`+(miss?`<p>Il manque ${miss} prix : tape-les au-dessus.</p>`:'')}
 
 draw();
 </script></body></html>
