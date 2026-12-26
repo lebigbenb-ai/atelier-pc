@@ -2,21 +2,28 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atelier PC</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0c1324;color:#eef2ff;font:15px/1.45 system-ui,sans-serif}
-header,main{max-width:1100px;margin:auto;padding:14px}h1{margin:0;font-size:34px;font-stretch:condensed}h2{margin:0 0 10px;font-size:19px}
-main{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));align-items:start}
-main>div{display:grid;gap:14px;min-width:0}section{background:#17223b;border:1px solid #2d3d63;border-radius:14px;padding:14px}
-#v{height:420px;touch-action:none;cursor:grab;border-radius:10px;background:radial-gradient(#263861,#080d19)}
-input,button{font:inherit;color:inherit;border-radius:8px;border:1px solid #3c507f;background:#0f182d;padding:9px}
-button{cursor:pointer}input[type=search]{width:100%}input[type=color]{width:50px;height:36px;padding:2px;vertical-align:middle}
-.p{margin-bottom:12px}.p>span{color:#9fb0d6}.res button{display:block;width:100%;text-align:left;margin-top:3px}
-.bad{border-left:4px solid #ff6683;padding:4px 10px;margin-bottom:10px}.bad button{display:block;margin-top:6px;background:#3654c9}
-.g{display:flex;justify-content:space-between;margin-top:10px}.bar{height:9px;background:#2d3d63;border-radius:5px}.bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#4d7cff,#47e0c0)}
-small{color:#9fb0d6}.on{background:#3654c9}
+@import url(https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap);
+:root{--rgb:#22d3ee;--bg:#0a0f1f;--card:#141c33;--line:#27345a;--mut:#9fadd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef2ff;font:15px/1.45 system-ui,sans-serif}
+header,main{max-width:1180px;margin:auto;padding:12px}h1,h2{font-family:'Chakra Petch',sans-serif;margin:0}h1{font-size:clamp(30px,8vw,48px)}h2{font-size:20px;margin-bottom:10px}
+header{border-bottom:2px solid var(--rgb)}small,.p>span{color:var(--mut)}
+main{display:grid;gap:12px;align-items:start}main>div{display:contents}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+main>div:first-child>section:first-child{position:sticky;top:0;z-index:2;padding:8px;box-shadow:0 10px 20px #000a}
+main>div:first-child small{display:none}section p{margin:8px 0 0}
+#v{height:36vh;min-height:220px;touch-action:none;cursor:grab;border-radius:8px;background:radial-gradient(circle at 50% 40%,#22315a,#070b16 75%)}
+input,button{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--line);background:#0e1529;padding:9px 12px;min-height:42px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--rgb)}input[type=search]{width:100%;font-size:16px}input[type=color]{width:52px;padding:3px;vertical-align:middle}
+.p{padding:12px 0;border-bottom:1px solid var(--line)}.p b{color:#fff;display:block;font-size:17px;margin-bottom:6px}
+.res button{display:block;width:100%;text-align:left;margin-top:4px}
+.buy{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mut)}.buy a{color:#fff;text-decoration:none;border:1px solid var(--rgb);border-radius:99px;padding:5px 12px}
+.bad{border-left:4px solid #ff6683;padding:4px 10px;margin-bottom:10px}.bad button{display:block;margin-top:6px}
+.g{display:flex;justify-content:space-between;margin-top:10px}.bar{height:8px;background:var(--line);border-radius:5px}.bar i{display:block;height:100%;border-radius:5px;background:var(--rgb)}.on{background:#3654c9}
+@media(min-width:900px){main{grid-template-columns:1.15fr 1fr}main>div{display:grid;gap:12px}main>div:first-child{position:sticky;top:10px}main>div:first-child>section:first-child{position:static}main>div:first-child small{display:block}#v{height:52vh}}
 </style></head><body>
-<header><h1>Atelier PC</h1><small>Écris le nom d’une pièce, choisis-la, et elle s’installe dans ton PC.</small></header>
+<header><h1>Atelier PC</h1><small>Choisis tes pièces et regarde ton PC se monter. Sous chaque pièce, compare les prix. Aucun site n’est toujours le moins cher : vérifie aussi <a style="color:var(--rgb)" href="https://dropreference.com/fr/stock" target="_blank" rel="noopener">DropReference</a>.</small></header>
 <main><div>
-<section><div id="v"></div><p><button id="zp">Zoom +</button> <button id="zm">Zoom −</button> <button id="gl">Vitre</button> <label>Lumières <input type="color" id="rgb" value="#22d3ee"></label></p><small>Glisse pour tourner. Rouge : pièce à changer.</small></section>
+<section><div id="v"></div><p><button id="zp">Zoom +</button> <button id="zm">Zoom −</button> <button id="gl">Vitre</button> <button id="ex">Vue éclatée</button> <label>Lumières <input type="color" id="rgb" value="#22d3ee"></label></p><small>Glisse pour tourner. Rouge : pièce à changer.</small></section>
 <section><h2>Vérification</h2><div id="al" aria-live="polite"></div></section>
 </div><div>
 <section><h2>Tes composants</h2><div id="sel"></div></section>
@@ -34,6 +41,9 @@ cool:['Refroidissement',L('Ventirad compact|95|125;Ventirad simple tour|160|155;
 ssd:['Stockage',L('SSD 500 Go|1;SSD 1 To|1;SSD 2 To|2;SSD 4 To|2','q')],
 psu:['Alimentation',L('450 W|450;550 W|550;650 W|650;750 W|750;850 W|850;1000 W|1000;1200 W|1200','v')],
 box:['Boîtier (modèles types)',L('Compact mATX noir|1|300|155|3359061;Compact mATX blanc|1|310|160|14739696;Moyen tour noir|2|360|170|3359061;Moyen tour blanc|2|370|170|14739696;Grand tour vitré|2|430|190|4674921','f l h c')]};
+const M=(t,l)=>[t,l.split(';').map(n=>({n}))];
+Object.assign(P,{fan:M('Ventilateurs','3 ventilateurs RGB 120 mm;3 ventilateurs silencieux 120 mm;5 ventilateurs RGB 120 mm'),os:M('Système','Windows 11 Famille;Windows 11 Pro;Linux (gratuit)'),scr:M('Écran','24 pouces 1080p 180 Hz;27 pouces 1440p 180 Hz;27 pouces 4K 160 Hz'),kb:M('Clavier','Clavier mécanique;Clavier à membrane;Clavier sans fil'),mouse:M('Souris','Souris gaming filaire;Souris gaming sans fil'),hs:M('Casque','Casque avec micro;Casque sans fil'),wifi:M('Wi-Fi','Carte Wi-Fi 6 PCIe;Clé USB Wi-Fi'),paste:M('Pâte thermique','Arctic MX-6;Noctua NT-H1;Thermal Grizzly Kryonaut')});
+const SHOPS=[['idealo','https://www.idealo.fr/prechcat.html?q='],['Amazon','https://www.amazon.fr/s?k='],['LDLC','https://www.ldlc.com/recherche/']];
 const $=i=>document.getElementById(i),norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const D={cpu:'Ryzen 5 7600',mb:'B650 mATX',gpu:'RTX 5070',ram:'32 Go DDR5',cool:'Ventirad simple tour',ssd:'SSD 1 To',psu:'650 W',box:'Moyen tour noir'};
 const S={};let res=1;
@@ -46,7 +56,7 @@ let saved={};try{saved=JSON.parse(localStorage.pc)||{}}catch(e){}
 for(const k in P){const at=n=>P[k][1].findIndex(o=>o.n===n);let i=at(saved[k]);if(i<0)i=at(D[k]);S[k]=Math.max(0,i)}
 const get=k=>P[k][1][S[k]];
 function pick(k,i){S[k]=i;try{localStorage.pc=JSON.stringify(Object.fromEntries(Object.keys(S).map(x=>[x,P[x][1][S[x]].n])))}catch(e){}draw()}
-for(const k in P){const d=document.createElement('div');d.className='p';d.innerHTML=`<span>${P[k][0]} : <b id="n_${k}"></b></span><input type="search" placeholder="Écris pour chercher" aria-label="${P[k][0]}"><div class="res"></div>`;$('sel').appendChild(d);
+for(const k in P){const d=document.createElement('div');d.className='p';d.innerHTML=`<span>${P[k][0]} : <b id="n_${k}"></b></span><input type="search" placeholder="Écris pour chercher" aria-label="${P[k][0]}"><div class="res"></div><div class="buy" id="l_${k}"></div>`;$('sel').appendChild(d);
 const q=d.querySelector('input'),r=d.querySelector('.res');
 q.oninput=q.onfocus=()=>{r.innerHTML='';const t=norm(q.value);const found=P[k][1].map((o,i)=>[o,i]).filter(a=>norm(a[0].n).includes(t));
 found.slice(0,6).forEach(([o,i])=>{const b=document.createElement('button');b.textContent=o.n;b.onclick=()=>{q.value='';r.innerHTML='';pick(k,i)};r.appendChild(b)});
@@ -61,43 +71,57 @@ if(g.l>b.l)add('box',`La carte graphique (${g.l} mm) est trop longue pour ce bo�
 if(q.w<c.w)add('cool','Refroidissement trop juste pour ce processeur.',x=>x.w>=c.w&&x.h<=b.h);
 if(q.h>b.h)add('cool','Ventirad trop haut pour ce boîtier.',x=>x.h<=b.h&&x.w>=c.w);
 if(get('psu').v<need)add('psu',`Alimentation trop faible : il faut au moins ${need} W.`,x=>x.v>=need);return out}
-let ren,scene,cam,grp,fans=[],ry=.55,rx=.15,dist=10,glass=true,bad=new Set();
-try{const v=$('v');ren=new THREE.WebGLRenderer({antialias:true,alpha:true});v.appendChild(ren.domElement);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,.1,80);
-scene.add(new THREE.HemisphereLight(0xffffff,0x223355,.8));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(4,6,7);scene.add(d);
+let ren,scene,cam,grp,cur,lamp,wires,parts=[],fans=[],ry=.6,rx=.18,dist=10,glass=true,bad=new Set(),ex=0,exT=0,idle=0;
+const zoom=n=>dist=Math.max(6,Math.min(18,n)),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+try{const v=$('v');ren=new THREE.WebGLRenderer({antialias:true,alpha:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;v.appendChild(ren.domElement);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(38,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x101626,.75));const d=new THREE.DirectionalLight(0xffffff,.8);d.position.set(3,7,6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);scene.add(d);
+const rim=new THREE.DirectionalLight(0x7799ff,.6);rim.position.set(-6,2,-4);scene.add(rim);lamp=new THREE.PointLight(0x22d3ee,.9,7);scene.add(lamp);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.ShadowMaterial({opacity:.35}));fl.rotation.x=-Math.PI/2;fl.position.y=-2.75;fl.receiveShadow=true;scene.add(fl);
 new ResizeObserver(()=>{ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(v.clientWidth,v.clientHeight);cam.aspect=v.clientWidth/v.clientHeight;cam.updateProjectionMatrix()}).observe(v);
-let p;v.onpointerdown=e=>{p=e;v.setPointerCapture(e.pointerId)};v.onpointerup=v.onpointercancel=()=>p=null;
-v.onpointermove=e=>{if(!p)return;ry+=(e.clientX-p.clientX)/100;rx=Math.max(-1,Math.min(1,rx+(e.clientY-p.clientY)/150));p=e};
+const pt=new Map(),gap=()=>{const[a,b]=[...pt.values()];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+v.onpointerdown=e=>{pt.set(e.pointerId,e);v.setPointerCapture(e.pointerId)};v.onpointerup=v.onpointercancel=e=>pt.delete(e.pointerId);
+v.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;idle=Date.now();if(pt.size>1){const a=gap();pt.set(e.pointerId,e);zoom(dist*a/(gap()||1));return}ry+=(e.clientX-p.clientX)/100;rx=Math.max(-1,Math.min(1,rx+(e.clientY-p.clientY)/150));pt.set(e.pointerId,e)};
+v.addEventListener('wheel',e=>{e.preventDefault();zoom(dist+e.deltaY*.01)},{passive:false});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-(function loop(){requestAnimationFrame(loop);if(!grp)return;if(!still)fans.forEach(f=>f.rotation.z-=.15);grp.rotation.set(rx,ry,0);cam.position.z=cam.aspect<1.1?dist*1.25:dist;ren.render(scene,cam)})()}
+(function loop(){requestAnimationFrame(loop);if(!grp)return;if(!still){fans.forEach(f=>f.rotation.z-=.18);if(Date.now()-idle>5000)ry+=.003}ex+=(exT-ex)*.08;parts.forEach(p=>p.position.fromArray(p.userData.o).multiplyScalar(ex));wires.visible=ex<.05;grp.rotation.set(rx,ry,0);cam.position.z=dist*Math.max(1,1.15/cam.aspect)*(1+ex*.3);ren.render(scene,cam)})()}
 catch(e){ren=null;$('v').textContent='3D indisponible sur cet appareil.'}
-$('zp').onclick=()=>dist=Math.max(6,dist-1);$('zm').onclick=()=>dist=Math.min(16,dist+1);$('gl').onclick=()=>{glass=!glass;build()};$('rgb').oninput=()=>build();
-function mesh(geo,color,x,y,z,o={},par=grp){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(Object.assign({color,metalness:.35,roughness:.45},o)));m.position.set(x,y,z);par.add(m);return m}
+$('zp').onclick=()=>zoom(dist-1);$('zm').onclick=()=>zoom(dist+1);$('gl').onclick=()=>{glass=!glass;build()};$('ex').onclick=()=>{exT=exT?0:1;idle=0};
+$('rgb').oninput=()=>{document.documentElement.style.setProperty('--rgb',$('rgb').value);build()};
+function mesh(geo,color,x,y,z,o={},par=cur){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(Object.assign({color,metalness:.45,roughness:.4},o)));m.position.set(x,y,z);m.castShadow=!o.transparent;m.receiveShadow=true;par.add(m);return m}
 const cube=(w,h,d,c,x,y,z,o,p)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,o,p);
-function fan(x,y,z,r,flat){const h=new THREE.Group();h.position.set(x,y,z);if(flat)h.rotation.x=Math.PI/2;grp.add(h);const c=new THREE.Color($('rgb').value),glow={emissive:c,emissiveIntensity:.9};
-mesh(new THREE.TorusGeometry(r,.045,10,40),c,0,0,0,glow,h);const s=new THREE.Group();h.add(s);for(let i=0;i<7;i++){const a=i*Math.PI*2/7,b=cube(r*.7,r*.28,.03,0x8898bb,Math.cos(a)*r*.5,Math.sin(a)*r*.5,0,{},s);b.rotation.z=a+.5}
-mesh(new THREE.CylinderGeometry(r*.22,r*.22,.08,20),0x111827,0,0,0,{},h).rotation.x=Math.PI/2;fans.push(s)}
-function build(){if(!ren)return;if(grp){scene.remove(grp);grp.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}})}grp=new THREE.Group();scene.add(grp);fans=[];
-const b=get('box'),g=get('gpu'),m=get('mb'),q=get('cool'),col=(k,c)=>bad.has(k)?0xff3355:c,bc=col('box',b.c);
-const W=(b.l+90)/100,H=b.f>1?4.8:4,D=(b.h+40)/100,X=-W/2,Z=-D/2,top=H/2-.3,rgb=$('rgb').value;
-cube(W,H,.08,bc,0,0,Z);cube(W,.1,D,bc,0,H/2,0);cube(W,.1,D,bc,0,-H/2,0);cube(.08,H,D,bc,X,0,0);
-for(const x of[X+.15,-X-.15])cube(.25,.12,D-.3,0x111827,x,-H/2-.1,0);
-cube(.1,H,.1,bc,-X,0,-Z);
-if(glass)cube(W,H,.02,0x99ccff,0,0,-Z,{transparent:true,opacity:.1,depthWrite:false});
-const mw=2.44,mh=m.f>1?3.05:2.44;cube(mw,mh,.07,col('mb',0x14532d),X+mw/2+.12,top-mh/2,Z+.12);
-for(let i=0;i<14;i++)cube(.09,.09,.09,0xb8c2d8,X+.35+(i%7)*.3,top-mh+.25+(i>6?.2:0),Z+.2);
-cube(.35,1,.3,0x334155,X+.45,top-.7,Z+.3);cube(.5,.5,.25,0x475569,X+1.9,top-mh+.5,Z+.25);
-const cx=X+1.15,cy=top-.75;cube(.55,.55,.1,col('cpu',0xd4a94f),cx,cy,Z+.22);
-if(q.h<60){const n=q.w>300?3:2;cube(n*1.2,.25,1.1,col('cool',0x1f2937),X+.2+n*.6,H/2-.2,0);for(let i=0;i<n;i++)fan(X+.8+i*1.2,H/2-.42,0,.5,true);mesh(new THREE.CylinderGeometry(.36,.36,.3,32),col('cool',0x111827),cx,cy,Z+.45,{emissive:new THREE.Color(rgb),emissiveIntensity:.25}).rotation.x=Math.PI/2;
-for(const o of[-.15,.15]){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(cx+o,cy,Z+.6),new THREE.Vector3(cx+.8+o,cy+.3,Z+1.1),new THREE.Vector3(cx+.9+o,H/2-.3,0)]);mesh(new THREE.TubeGeometry(c,24,.07,10),0x0b0f19,0,0,0)}}
-else{const h=q.h/100;for(let i=0;i<14;i++)cube(.95,.95,.025,col('cool',0xcbd5e1),cx,cy,Z+.35+i*(h-.3)/14,{metalness:.8});fan(cx,cy,Z+h+.15,.46)}
-for(let i=0;i<(get('ram').g>16?4:2);i++){const x=cx+.72+i*.14;cube(.07,1.3,.35,col('ram',0x1f2937),x,cy,Z+.34);cube(.07,1.3,.06,rgb,x,cy,Z+.54,{emissive:new THREE.Color(rgb),emissiveIntensity:.9})}
-const gl=g.l/100,gy=top-1.85,n=gl>2.8?3:2;cube(gl,.45,1.15,col('gpu',0x1e293b),X+.1+gl/2,gy,Z+.75);cube(gl,.07,1.17,0x94a3b8,X+.1+gl/2,gy+.26,Z+.75,{metalness:.8});cube(gl*.8,.06,.04,rgb,X+.1+gl/2,gy+.1,Z+1.34,{emissive:new THREE.Color(rgb)});
-for(let i=0;i<n;i++)fan(X+.1+gl*(i+.5)/n,gy-.26,Z+.75,Math.min(.45,gl/n/2.2),true);
-for(let i=0;i<get('ssd').q;i++)cube(.8,.2,.08,0x3b82f6,X+1.2,gy-.55-i*.3,Z+.22);
-cube(1.6,.9,D-.3,col('psu',0x111827),X+.95,-H/2+.52,0);
-for(let i=0;i<3;i++)fan(-X-.15,1.35-i*1.3,0,.55),grp.children[grp.children.length-1].rotation.y=Math.PI/2}
+const glow=c=>({emissive:new THREE.Color(c),emissiveIntensity:.95});
+function part(x,y,z){cur=new THREE.Group();cur.userData.o=[x,y,z];grp.add(cur);parts.push(cur)}
+function fan(x,y,z,r,flat){const h=new THREE.Group();h.position.set(x,y,z);if(flat)h.rotation.x=Math.PI/2;cur.add(h);const c=$('rgb').value;
+mesh(new THREE.TorusGeometry(r,.05,12,48),c,0,0,0,glow(c),h);mesh(new THREE.TorusGeometry(r*1.12,.035,8,48),0x111827,0,0,0,{},h);const s=new THREE.Group();h.add(s);
+for(let i=0;i<9;i++){const g=new THREE.Group();g.rotation.z=i*Math.PI*2/9;s.add(g);const b=cube(r*.68,r*.3,.02,0xaab8dd,r*.55,0,0,{transparent:true,opacity:.85},g);b.rotation.set(.55,0,.35)}
+mesh(new THREE.CylinderGeometry(r*.24,r*.24,.1,24),0x0b1020,0,0,0,{metalness:.8},h).rotation.x=Math.PI/2;fans.push(s);return h}
+function cable(pts,c){mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),28,.045,8),c,0,0,0,{metalness:.1,roughness:.8},wires)}
+function build(){if(!ren)return;if(grp){scene.remove(grp);grp.traverse(o=>{if(o.geometry){o.geometry.dispose();o.material.dispose()}})}grp=new THREE.Group();scene.add(grp);wires=new THREE.Group();grp.add(wires);parts=[];fans=[];
+const b=get('box'),g=get('gpu'),m=get('mb'),q=get('cool'),col=(k,c)=>bad.has(k)?0xff3355:c,bc=col('box',b.c),rgb=$('rgb').value;
+const W=(b.l+90)/100,H=b.f>1?4.8:4,D=(b.h+40)/100,X=-W/2,Z=-D/2,top=H/2-.3;
+part(0,0,-.3);cube(W,H,.08,bc,0,0,Z);cube(W,.1,D,bc,0,H/2,0);cube(W,.14,D,bc,0,-H/2,0);cube(.08,H,D,bc,X,0,0);
+const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+.06,H+.1,D+.06)),new THREE.LineBasicMaterial({color:0x8fa3d8}));cur.add(ed);
+for(const x of[X+.3,-X-.3])for(const z of[Z+.3,-Z-.3])mesh(new THREE.CylinderGeometry(.14,.17,.16,20),0x090d18,x,-H/2-.14,z);
+for(let i=0;i<10;i++)cube(.12,.02,D*.6,0x050810,X+.6+i*.22,H/2+.06,0);
+if(glass){part(0,0,2.6);cube(W,H,.03,0x9fd0ff,0,0,-Z,{transparent:true,opacity:.1,depthWrite:false,metalness:.9,roughness:.05})}
+part(0,0,.25);const mw=2.44,mh=m.f>1?3.05:2.44;cube(mw,mh,.07,col('mb',0x10261f),X+mw/2+.12,top-mh/2,Z+.12);
+for(let i=0;i<9;i++)cube(mw*(.3+(i%3)*.2),.012,.01,0xc9a14a,X+.4+mw*.3,top-.25-i*mh/10,Z+.165);
+cube(.35,1.1,.32,0x1d2740,X+.42,top-.65,Z+.32,{metalness:.8});cube(.04,.9,.02,rgb,X+.5,top-.65,Z+.49,glow(rgb));
+cube(.55,.55,.2,0x39445f,X+1.9,top-mh+.5,Z+.25,{metalness:.8});for(let i=0;i<14;i++)mesh(new THREE.CylinderGeometry(.04,.04,.12,10),0xb8c2d8,X+.35+(i%7)*.26,top-mh+.2+(i>6?.16:0),Z+.21).rotation.x=Math.PI/2;
+const cx=X+1.15,cy=top-.75;part(-.2,.2,1.1);cube(.6,.6,.05,0xc9a14a,cx,cy,Z+.19);cube(.48,.48,.08,col('cpu',0xcfd6e6),cx,cy,Z+.24,{metalness:.9});
+part(-.5,.9,2);if(q.h<60){const n=q.w>300?3:2;cube(n*1.2,.25,1.1,col('cool',0x1f2937),X+.2+n*.6,H/2-.2,0);for(let i=0;i<n;i++)fan(X+.8+i*1.2,H/2-.42,0,.5,true);mesh(new THREE.CylinderGeometry(.38,.38,.3,40),col('cool',0x111827),cx,cy,Z+.45).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.28,.035,10,40),rgb,cx,cy,Z+.61,glow(rgb));
+for(const o of[-.14,.14])cable([V(cx+o,cy,Z+.6),V(cx+.8+o,cy+.3,Z+1.15),V(cx+.9+o,H/2-.3,0)],0x0b0f19)}
+else{const h=q.h/100;for(let i=0;i<18;i++)cube(.95,.95,.018,col('cool',0xd5dcea),cx,cy,Z+.35+i*(h-.3)/18,{metalness:.9,roughness:.25});for(const o of[-.3,0,.3])mesh(new THREE.CylinderGeometry(.045,.045,h,10),0xb87333,cx+o,cy,Z+h/2+.2).rotation.x=Math.PI/2;fan(cx,cy,Z+h+.15,.46)}
+part(.9,.3,1.4);for(let i=0;i<(get('ram').g>16?4:2);i++){const x=cx+.72+i*.14;cube(.08,1.3,.36,col('ram',0x222b42),x,cy,Z+.34,{metalness:.8});cube(.08,1.2,.07,rgb,x,cy,Z+.55,glow(rgb))}
+const gl=g.l/100,gy=top-1.85,n=gl>2.8?3:2,gx=X+.1+gl/2;part(.5,-.5,2.3);cube(gl,.42,1.15,col('gpu',0x1b2236),gx,gy,Z+.75);cube(gl,.06,1.18,0xaab4cc,gx,gy+.25,Z+.75,{metalness:.9});cube(gl*.75,.06,.04,rgb,gx,gy+.08,Z+1.35,glow(rgb));cube(.07,.7,1.25,0xc3cbe0,X+.08,gy,Z+.75,{metalness:.9});cube(.9,.08,.05,0xc9a14a,X+.9,gy,Z+.17);
+for(let i=0;i<n;i++)fan(X+.1+gl*(i+.5)/n,gy-.24,Z+.75,Math.min(.44,gl/n/2.35),true);
+part(-1,-.7,1.6);for(let i=0;i<get('ssd').q;i++){cube(.85,.2,.06,0x2b59c3,X+1.2,gy-.55-i*.28,Z+.2);cube(.2,.14,.03,0x070a12,X+1.1,gy-.55-i*.28,Z+.245)}
+part(-1.7,-.8,.9);cube(1.6,.85,D-.3,col('psu',0x121829),X+.95,-H/2+.52,0);mesh(new THREE.TorusGeometry(.3,.025,8,32),0x64748b,X+.95,-H/2+.52,D/2-.13);
+part(1.8,0,0);for(let i=0;i<3;i++)fan(-X-.15,1.35-i*1.3,0,.55).rotation.y=Math.PI/2;
+for(const [i,c] of [0x0f1424,rgb,0x0f1424].entries())cable([V(X+1.6+i*.09,-H/2+.9,.1),V(X+2.6+i*.09,-H/2+1.1,Z+.8),V(X+2.45+i*.09,top-1.2,Z+.25)],c);
+lamp.color.set(rgb);lamp.position.set(0,.3,.6)}
 const G=L('Fortnite|420|330;Valorant|750|520;Counter-Strike 2|520|400;Apex Legends|300|300;Call of Duty : Warzone|220|230;Rocket League|600|450;GTA V Enhanced|190|190;Cyberpunk 2077|140|180;Red Dead Redemption 2|140|180;Minecraft (sans shaders)|900|600','a b');
-function draw(){const list=check(),al=$('al');bad=new Set(list.map(x=>x.k));for(const k in P)$('n_'+k).textContent=get(k).n;
+function draw(){const list=check(),al=$('al');bad=new Set(list.map(x=>x.k));for(const k in P){$('n_'+k).textContent=get(k).n;const e=encodeURIComponent((k==='cpu'||k==='gpu'?'':P[k][0]+' ')+get(k).n);$('l_'+k).innerHTML='Prix : '+SHOPS.map(x=>`<a target="_blank" rel="noopener" href="${x[1]+e}">${x[0]}</a>`).join('')}
 al.innerHTML=list.length?'':'<p>✅ Tout est compatible.</p>';
 list.forEach(x=>{const d=document.createElement('div');d.className='bad';d.textContent=x.msg;const t=document.createElement(x.i<0?'small':'button');t.textContent=x.i<0?' Change d’abord la carte mère ou le boîtier.':'Remplacer par : '+P[x.k][1][x.i].n;if(x.i>=0)t.onclick=()=>pick(x.k,x.i);d.appendChild(t);al.appendChild(d)});
 const rs=$('rs');rs.innerHTML='';[['1080p',1],['1440p',.72],['4K',.43]].forEach(([n,v])=>{const b=document.createElement('button');b.textContent=n;b.className=v===res?'on':'';b.onclick=()=>{res=v;draw()};rs.append(b,' ')});
