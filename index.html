@@ -71,21 +71,22 @@ if(g.l>b.l)add('box',`La carte graphique (${g.l} mm) est trop longue pour ce bo�
 if(q.w<c.w)add('cool','Refroidissement trop juste pour ce processeur.',x=>x.w>=c.w&&x.h<=b.h);
 if(q.h>b.h)add('cool','Ventirad trop haut pour ce boîtier.',x=>x.h<=b.h&&x.w>=c.w);
 if(get('psu').v<need)add('psu',`Alimentation trop faible : il faut au moins ${need} W.`,x=>x.v>=need);return out}
-let ren,scene,cam,ctr,comp,grp,cur,lamp,floor,wires,tip,wake,parts=[],fans=[],glows=[],glass=true,bad=new Set(),ex=0,exT=0,rain=false,sig='';
+let ren,scene,cam,ctr,comp,grp,cur,lamp,lamp2,floor,wires,tip,wake,parts=[],fans=[],glows=[],glass=true,bad=new Set(),ex=0,exT=0,rain=true,sig='';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+const rt=tex(256,4,(g,w,h)=>{for(let i=0;i<w;i++){g.fillStyle=`hsl(${i/w*360},100%,55%)`;g.fillRect(i,0,1,h)}});rt.wrapS=THREE.RepeatWrapping;
 try{const v=$('v');ren=new THREE.WebGLRenderer({antialias:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;v.appendChild(ren.domElement);v.style.position='relative';
-scene=new THREE.Scene();scene.background=tex(256,256,g=>{const a=g.createRadialGradient(128,110,10,128,128,180);a.addColorStop(0,'#26365f');a.addColorStop(1,'#060912');g.fillStyle=a;g.fillRect(0,0,256,256)});
-cam=new THREE.PerspectiveCamera(36,1,.1,100);cam.position.set(6,2.2,9);
+scene=new THREE.Scene();scene.background=tex(256,256,g=>{const a=g.createRadialGradient(128,110,10,128,128,180);a.addColorStop(0,'#343f66');a.addColorStop(1,'#060912');g.fillStyle=a;g.fillRect(0,0,256,256)});
+cam=new THREE.PerspectiveCamera(36,1,.1,100);cam.position.set(6.3,1.5,9.2);
 const es=new THREE.Scene(),flat=(geo,color,side)=>new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,side}));es.add(flat(new THREE.BoxGeometry(20,20,20),0x161c30,THREE.BackSide));
 for(const[x,y,z,w,h,c]of[[0,9,0,8,8,0xffffff],[-9,2,3,3,9,0x88aaff],[9,1,-2,3,9,0xffd9b0],[2,3,9,10,1.5,0xdde6ff]]){const p=flat(new THREE.PlaneGeometry(w,h),c,THREE.DoubleSide);p.position.set(x,y,z);p.lookAt(0,0,0);es.add(p)}
 scene.environment=new THREE.PMREMGenerator(ren).fromScene(es,.04).texture;
-const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(3,7,6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.bias=-.0005;const sc=d.shadow.camera;sc.left=sc.bottom=-6;sc.right=sc.top=6;scene.add(d,new THREE.HemisphereLight(0xaabbff,0x080a12,.35));
-lamp=new THREE.PointLight(0x22d3ee,1.2,7);lamp.position.set(0,.3,.6);scene.add(lamp);
+const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(3,7,6);d.castShadow=true;d.shadow.mapSize.set(1024,1024);d.shadow.bias=-.0005;const sc=d.shadow.camera;sc.left=sc.bottom=-6;sc.right=sc.top=6;scene.add(d,new THREE.HemisphereLight(0xaabbff,0x080a12,.55));
+lamp=new THREE.PointLight(0x22d3ee,1.2,7);lamp.position.set(-.4,.3,.6);scene.add(lamp);lamp2=new THREE.PointLight(0xff33aa,1,5);lamp2.position.set(1.5,-.3,.8);scene.add(lamp2);
 floor=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.8,.2,96),new THREE.MeshStandardMaterial({color:0x0d1222,metalness:.9,roughness:.28}));floor.receiveShadow=true;scene.add(floor);
-ctr=new THREE.OrbitControls(cam,ren.domElement);ctr.enableDamping=true;ctr.enablePan=false;ctr.minDistance=4;ctr.maxDistance=20;ctr.maxPolarAngle=PI*.56;ctr.autoRotate=!still;ctr.autoRotateSpeed=.9;
+ctr=new THREE.OrbitControls(cam,ren.domElement);ctr.enableDamping=true;ctr.enablePan=false;ctr.minDistance=4;ctr.maxDistance=20;ctr.maxPolarAngle=PI*.56;ctr.autoRotate=!still;ctr.autoRotateSpeed=.6;
 ctr.addEventListener('start',()=>{ctr.autoRotate=false;clearTimeout(wake)});ctr.addEventListener('end',()=>wake=setTimeout(()=>ctr.autoRotate=!still,5000));
-if(THREE.UnrealBloomPass){comp=new THREE.EffectComposer(ren,ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(1,1):undefined);comp.addPass(new THREE.RenderPass(scene,cam));comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.7,.45,.72))}
+if(THREE.UnrealBloomPass){comp=new THREE.EffectComposer(ren,ren.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(1,1):undefined);comp.addPass(new THREE.RenderPass(scene,cam));comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.55,.4,.75))}
 new ResizeObserver(()=>{const w=v.clientWidth,h=v.clientHeight,r=Math.min(devicePixelRatio,1.75);ren.setPixelRatio(r);ren.setSize(w,h);if(comp){comp.setPixelRatio(r);comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(v);
 const ui=(tag,css)=>{const e=document.createElement(tag);e.style.cssText='position:absolute;background:#000a;border:1px solid var(--rgb);border-radius:8px;'+css;v.appendChild(e);return e};
 tip=ui('div','left:8px;bottom:8px;padding:6px 10px;pointer-events:none;display:none');
@@ -95,7 +96,7 @@ el.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY
 const clock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);if(!grp)return;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
 if(!still)fans.forEach(f=>f.rotation.z-=dt*14);ex+=(exT-ex)*Math.min(1,dt*4);parts.forEach(p=>p.position.fromArray(p.userData.o).multiplyScalar(ex));wires.visible=ex<.05;
-if(rain){glows.forEach((m,i)=>{m.color.setHSL((t*.12+i*.03)%1,1,.5);m.emissive.copy(m.color)});lamp.color.setHSL(t*.12%1,1,.5)}
+if(rain){rt.offset.x=-t*.15%1;lamp.color.setHSL(t*.12%1,1,.5);lamp2.color.setHSL((t*.12+.45)%1,1,.5)}const az=ctr.getAzimuthalAngle();if(az>1)ctr.autoRotateSpeed=.6;else if(az<.2)ctr.autoRotateSpeed=-.6;
 cam.zoom=Math.min(1,cam.aspect/1.1)*(1-ex*.28);cam.updateProjectionMatrix();ctr.update();comp?comp.render():ren.render(scene,cam)})()}
 catch(e){console.error(e);ren=null;$('v').textContent='3D indisponible sur cet appareil.'}
 const zoom=f=>ren&&cam.position.multiplyScalar(f);
@@ -112,38 +113,44 @@ function pcb(){return tex(512,640,(g,W,H)=>{let n=7;const R=k=>(n=n*16807%214748
 for(let i=0;i<150;i++){let x=R(W),y=R(H);const l=20+R(90),q=R(2)?1:-1;g.strokeStyle=i%5?'#1f4a40':'#8a7433';g.beginPath();g.moveTo(x,y);g.lineTo(x+=l,y);g.lineTo(x+=20,y+=20*q);g.lineTo(x,y+=l*q/2);g.stroke();g.fillStyle='#b9a35a';g.fillRect(x-3,y-3,6,6)}
 for(let i=0;i<60;i++){g.fillStyle=R(2)?'#10131a':'#2a2f3b';g.fillRect(R(W),R(H),6+R(22),6+R(14))}})}
 function part(k,x,y,z){cur=new THREE.Group();cur.userData={k,o:[x,y,z]};grp.add(cur);parts.push(cur)}
-function fan(x,y,z,r,down){const h=new THREE.Group();h.position.set(x,y,z);if(down)h.rotation.x=PI/2;cur.add(h);const c=$('rgb').value;
-mesh(new THREE.TorusGeometry(r,.035,12,64),c,0,0,.05,glow(c),h);mesh(new THREE.TorusGeometry(r*1.1,.06,12,64),0x10141f,0,0,0,{},h);const sp=new THREE.Group();h.add(sp);
-const b=new THREE.Shape();b.moveTo(.2,-.08);b.quadraticCurveTo(.6,-.32,.94,-.14);b.quadraticCurveTo(1,.14,.78,.34);b.quadraticCurveTo(.5,.08,.2,.1);
-const g=new THREE.ExtrudeGeometry(b,{depth:.02,bevelEnabled:false});g.rotateX(.45);g.scale(r,r,r);
-for(let i=0;i<9;i++)mesh(g,0x8fa0c8,0,0,0,{transparent:true,opacity:.8,metalness:.2,roughness:.2},sp).rotation.z=i*PI*2/9;
-cyl(r*.24,.1,0x0b1020,0,0,0,{},h);mesh(new THREE.TorusGeometry(r*.15,.012,8,32),c,0,0,.06,glow(c),h);fans.push(sp);return h}
-function cable(pts,c){mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.045,10),c,0,0,0,{metalness:.1,roughness:.8},wires)}
-function build(){if(!ren)return;if(grp){scene.remove(grp);grp.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}})}grp=new THREE.Group();scene.add(grp);wires=new THREE.Group();grp.add(wires);parts=[];fans=[];glows=[];
+function lit(geo,x,y,z,par=cur){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial(rain?{map:rt}:{color:$('rgb').value}));m.position.set(x,y,z);par.add(m);return m}
+const bar=(len,x,y,z)=>lit(new THREE.BoxGeometry(len,.05,.05),x,y,z);
+function fan(x,y,z,r,axis){const h=new THREE.Group();h.position.set(x,y,z);if(axis)h.rotation[axis]=PI/2;cur.add(h);
+const f=new THREE.Shape(),a=r*1.18,o=new THREE.Path();f.moveTo(-a,-a);f.lineTo(a,-a);f.lineTo(a,a);f.lineTo(-a,a);o.absarc(0,0,r*1.06,0,PI*2,true);f.holes.push(o);
+mesh(new THREE.ExtrudeGeometry(f,{depth:.2,bevelEnabled:false,curveSegments:32}),0x0a0c11,0,0,-.14,{metalness:.5},h);
+lit(new THREE.TorusGeometry(r,.055,10,64),0,0,.06,h);lit(new THREE.TorusGeometry(r*.34,.022,8,32),0,0,.09,h);
+const sp=new THREE.Group();h.add(sp);const p=new THREE.Shape();p.moveTo(.25,-.08);p.quadraticCurveTo(.6,-.34,.95,-.16);p.quadraticCurveTo(1.02,.14,.8,.36);p.quadraticCurveTo(.5,.1,.25,.12);
+const g=new THREE.ExtrudeGeometry(p,{depth:.02,bevelEnabled:false});g.rotateX(.45);g.scale(r,r,r);
+for(let i=0;i<9;i++){const c=rain?new THREE.Color().setHSL(i/9,.9,.6):new THREE.Color($('rgb').value);mesh(g,c,0,0,-.02,{emissive:c,emissiveIntensity:.35,transparent:true,opacity:.65,metalness:.1},sp).rotation.z=i*PI*2/9}
+cyl(r*.3,.12,0x0b0d12,0,0,.02,{},h);fans.push(sp);return h}
+function cable(pts){mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.028,8),0x07080c,0,0,0,{metalness:.1,roughness:.7},wires)}
+function build(){if(!ren)return;if(grp){scene.remove(grp);grp.traverse(o=>{if(o.geometry){o.geometry.dispose();if(o.material.map&&o.material.map!==rt)o.material.map.dispose();o.material.dispose()}})}grp=new THREE.Group();scene.add(grp);wires=new THREE.Group();grp.add(wires);parts=[];fans=[];glows=[];
 const now=JSON.stringify(S);if(now!==sig){sig=now;if(!still)ex=1}
-const b=get('box'),g=get('gpu'),m=get('mb'),q=get('cool'),col=(k,c)=>bad.has(k)?0xff3355:c,bc=col('box',b.c),rgb=$('rgb').value;
-const W=(b.l+90)/100,H=b.f>1?4.8:4,D=(b.h+40)/100,X=-W/2,Z=-D/2,top=H/2-.3;
-floor.position.y=-H/2-.35;mesh(new THREE.TorusGeometry(4.6,.025,8,128),rgb,0,-H/2-.25,0,glow(rgb),grp).rotation.x=PI/2;
-part('box',0,0,-.4);cube(W,H,.08,bc,0,0,Z);cube(W,.1,D,bc,0,H/2,0);cube(W,.14,D,bc,0,-H/2,0);cube(.08,H,D,bc,X,0,0);
-cur.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W+.06,H+.1,D+.06)),new THREE.LineBasicMaterial({color:0x5f75b0})));
-for(const x of[X+.3,-X-.3])for(const z of[Z+.3,-Z-.3])mesh(new THREE.CylinderGeometry(.14,.17,.18,24),0x090d18,x,-H/2-.16,z);
-if(glass){part(null,0,0,2.8);cube(W,H,.03,0x9fc4ff,0,0,-Z,{transparent:true,opacity:.09,depthWrite:false,metalness:1,roughness:.03})}
+const b=get('box'),g=get('gpu'),m=get('mb'),q=get('cool'),col=(k,c)=>bad.has(k)?0xff3355:c;
+const W=(b.l+90)/100,H=b.f>1?4.8:4,D=(b.h+40)/100,X=-W/2,Z=-D/2,top=H/2-.3,sh=-H/2+1,sw=W-.75;
+const bc=col('box',b.c>1e7?0xe8ecf4:0x0c0e14),gloss={metalness:.75,roughness:.28},hs={metalness:.9,roughness:.25},pane={transparent:true,opacity:.11,depthWrite:false,metalness:1,roughness:.03};
+floor.position.y=-H/2-.38;
+part('box',0,0,-.4);cube(W,H,.08,bc,0,0,Z,gloss);cube(W,.12,D,bc,0,H/2,0,gloss);cube(W,.14,D,bc,0,-H/2,0,gloss);cube(.1,H,D,bc,X,0,0,gloss);
+for(const x of[X+.06,-X-.06])cube(.12,H,.1,bc,x,0,-Z,gloss);for(const y of[H/2,-H/2])cube(W,.14,.1,bc,0,y,-Z,gloss);
+for(let i=0;i<14;i++)cube(.06,.015,D*.7,0x222738,X+.5+i*.16,H/2+.065,0);for(const x of[X+.5,-X-.5])cube(.7,.16,D*.85,0x07080c,x,-H/2-.16,0);for(let i=0;i<6;i++)cube(.06,.09,1,0x5a6275,X+.08,top-2.1-i*.16,.05);
+if(glass){part(null,0,0,2.6);cube(W-.1,H-.1,.03,0x8fa6cc,0,0,-Z,pane);part(null,2.4,0,0);cube(.03,H-.1,D-.1,0x8fa6cc,-X,0,0,pane)}
+part('psu',0,-1.3,.9);cube(sw,.95,D-.06,col('psu',0x0b0d12),X+sw/2,-H/2+.55,0,gloss);for(let i=0;i<8;i++)cube(.05,.4,.02,0x2a3042,X+.35+i*.12,-H/2+.5,D/2-.02);label(get('psu').n,1,.24,X+sw-.7,-H/2+.5,D/2-.015);bar(sw-.1,X+sw/2,sh+.06,D/2-.06);
 const mw=2.44,mh=m.f>1?3.05:2.44,mx=X+mw/2+.12,my=top-mh/2,cx=X+1.15,cy=top-.75;
-part('mb',0,0,.25);cube(mw,mh,.07,col('mb',0x10261f),mx,my,Z+.12);if(!bad.has('mb'))mesh(new THREE.PlaneGeometry(mw-.06,mh-.06),0xffffff,mx,my,Z+.158,{map:pcb(),metalness:.25,roughness:.6});
-cube(.36,1.1,.32,0x8a96b3,X+.42,top-.65,Z+.32);cube(.04,.9,.02,rgb,X+.5,top-.65,Z+.49,glow(rgb));cube(.55,.55,.14,0x39445f,X+1.9,top-mh+.5,Z+.23);label('ATELIER',.45,.12,X+1.9,top-mh+.5,Z+.305);
-for(let i=0;i<14;i++)cyl(.04,.12,0xc5cede,X+.35+i%7*.26,top-mh+.2+(i>6?.16:0),Z+.21);for(let i=0;i<4;i++)cube(.1,1.36,.05,0x05070d,X+1.87+i*.14,cy,Z+.18);cube(1.5,.09,.08,0xc9d2e8,X+1.1,top-1.85,Z+.19);label(m.n,1.2,.16,X+.95,top-mh+.08,Z+.17);
-part('cpu',-.2,.2,1.1);cube(.6,.6,.05,0xc9a14a,cx,cy,Z+.19);cube(.48,.48,.08,col('cpu',0xcfd6e6),cx,cy,Z+.24,{metalness:1,roughness:.22});label(get('cpu').n,.46,.1,cx,cy,Z+.285,'#1a2033');
-part('cool',-.5,.9,2);if(q.h<60){const n=q.w>300?3:2;cube(n*1.2,.25,1.1,col('cool',0x1a2030),X+.2+n*.6,H/2-.2,0);for(let i=0;i<n;i++)fan(X+.8+i*1.2,H/2-.42,0,.5,true);cyl(.38,.3,col('cool',0x141927),cx,cy,Z+.45);mesh(new THREE.TorusGeometry(.28,.035,12,48),rgb,cx,cy,Z+.61,glow(rgb));for(const o of[-.14,.14])cable([V(cx+o,cy,Z+.6),V(cx+.8+o,cy+.3,Z+1.15),V(cx+.9+o,H/2-.3,0)],0x0b0f19)}
-else{const h=q.h/100;for(let i=0;i<22;i++)cube(.95,.95,.012,col('cool',0xd5dcea),cx,cy,Z+.35+i*(h-.3)/22,{metalness:1,roughness:.25});for(const x of[-.3,-.1,.1,.3])cyl(.04,h,0xd08a4e,cx+x,cy+.36,Z+h/2+.2,{metalness:1,roughness:.2});fan(cx,cy,Z+h+.15,.46)}
-part('ram',.9,.3,1.4);for(let i=0;i<(get('ram').g>16?4:2);i++){const x=X+1.87+i*.14;cube(.08,1.3,.36,col('ram',0x222b42),x,cy,Z+.38,{metalness:.9});cube(.08,1.2,.08,rgb,x,cy,Z+.59,glow(rgb))}
-const gl=g.l/100,gy=top-1.85,n=gl>2.8?3:2,gx=X+.1+gl/2;part('gpu',.5,-.5,2.3);cube(gl,.42,1.15,col('gpu',0x1b2236),gx,gy,Z+.75,{metalness:.8});cube(gl,.06,1.18,0xaab4cc,gx,gy+.25,Z+.75,{metalness:1,roughness:.3});
-cube(gl*.75,.05,.04,rgb,gx,gy+.1,Z+1.34,glow(rgb));label(g.n,gl*.6,.18,gx,gy-.07,Z+1.335);label(g.n,gl*.7,.28,gx,gy+.285,Z+.75,'#1a2033').rotation.x=-PI/2;cube(.07,.7,1.25,0xc3cbe0,X+.08,gy,Z+.75,{metalness:1});cube(.9,.08,.05,0xc9a14a,X+.9,gy,Z+.17);
-for(let i=0;i<n;i++)fan(X+.1+gl*(i+.5)/n,gy-.24,Z+.75,Math.min(.44,gl/n/2.35),true);
+part('mb',0,0,.25);cube(mw,mh,.07,col('mb',0x11141c),mx,my,Z+.12);if(!bad.has('mb'))mesh(new THREE.PlaneGeometry(mw-.06,mh-.06),0xffffff,mx,my,Z+.158,{map:pcb(),metalness:.25,roughness:.6});
+cube(.4,1.15,.34,0x2a2f3d,X+.42,top-.65,Z+.33,hs);bar(.9,X+.52,top-.65,Z+.51).rotation.z=PI/2;cube(1.1,.22,.22,0x2a2f3d,cx,top-.13,Z+.27,hs);cube(1.1,.2,.1,0x3a4052,cx,top-1.35,Z+.2,hs);cube(.6,.5,.14,0x2a2f3d,X+1.9,top-mh+.45,Z+.23,hs);label('ATELIER',.5,.12,X+1.9,top-mh+.45,Z+.305);
+for(let i=0;i<4;i++)cube(.1,1.36,.05,0x05070d,X+1.87+i*.14,cy,Z+.18);for(let i=0;i<14;i++)cyl(.035,.1,0x9aa3b8,X+.3+i%7*.24,top-mh+.16+(i>6?.13:0),Z+.2);label(m.n,1.2,.14,X+.95,top-mh+.07,Z+.17);
+part('cpu',-.2,.2,1.1);cube(.6,.6,.05,0xc9a14a,cx,cy,Z+.19);cube(.48,.48,.08,col('cpu',0xcfd6e6),cx,cy,Z+.24,hs);label(get('cpu').n,.46,.1,cx,cy,Z+.285,'#1a2033');
+part('cool',-.5,.9,2);if(q.h<60){const n=q.w>300?3:2;cube(n*1.1,.22,1.1,col('cool',0x10131c),X+.3+n*.55,H/2-.2,0);for(let i=0;i<n;i++)fan(X+.85+i*1.1,H/2-.42,0,.44,'x');cyl(.38,.3,col('cool',0x0c0e14),cx,cy,Z+.45);lit(new THREE.TorusGeometry(.28,.04,10,48),cx,cy,Z+.61);for(const o of[-.14,.14])cable([V(cx+o,cy,Z+.6),V(cx+.8+o,cy+.3,Z+1.15),V(cx+.9+o,H/2-.3,0)])}
+else{const h=Math.min(q.h/100,D-.45);for(let i=0;i<20;i++)cube(.95,.98,.014,col('cool',0xd5dcea),cx,cy,Z+.34+i*(h-.3)/20,hs);for(const x of[-.3,-.1,.1,.3])cyl(.04,h,0xd08a4e,cx+x,cy+.38,Z+h/2+.2,hs);fan(cx,cy,Z+h+.12,.42)}
+part('ram',.9,.3,1.4);for(let i=0;i<(get('ram').g>16?4:2);i++){const x=X+1.87+i*.14;cube(.08,1.3,.34,col('ram',0x141824),x,cy,Z+.37,hs);bar(1.2,x,cy,Z+.57).rotation.z=PI/2}
+const gl=g.l/100,gy=top-1.85,n=gl>2.8?3:2,gx=X+.1+gl/2,name=(/^(RTX|GTX|GT )/.test(g.n)?'GeForce ':g.n.startsWith('RX')?'Radeon ':'')+g.n;
+part('gpu',.5,-.5,2.3);cube(gl,.46,1.2,col('gpu',0x0e1017),gx,gy,Z+.75,gloss);cube(gl,.05,1.22,0x2c3242,gx,gy+.26,Z+.75,hs);label(name,gl*.75,.2,gx,gy+.03,Z+1.36,'#c4cbe0');bar(gl*.85,gx,gy-.16,Z+1.35);label(name,gl*.7,.28,gx,gy+.29,Z+.75,'#c4cbe0').rotation.x=-PI/2;cube(.07,.7,1.25,0xc3cbe0,X+.1,gy,Z+.75,hs);cube(.9,.08,.05,0xc9a14a,X+.9,gy,Z+.17);
+for(let i=0;i<n;i++)fan(X+.1+gl*(i+.5)/n,gy-.27,Z+.75,Math.min(.4,gl/n/2.5),'x');
 part('ssd',-1,-.7,1.6);for(let i=0;i<get('ssd').q;i++){const y=gy-.55-i*.28;cube(.85,.2,.06,0x2b59c3,X+1.2,y,Z+.2);label(get('ssd').n,.6,.12,X+1.2,y,Z+.24,'#ffffff')}
-part('psu',-1.7,-.8,.9);cube(1.6,.85,D-.3,col('psu',0x121829),X+.95,-H/2+.52,0);label(get('psu').n,1,.28,X+.95,-H/2+.52,D/2-.135);
-part('fan',1.8,0,0);for(let i=0;i<3;i++)fan(-X-.15,1.35-i*1.3,0,.55).rotation.y=PI/2;
-for(const[i,c]of[0x0f1424,rgb,0x0f1424].entries())cable([V(X+1.6+i*.09,-H/2+.9,.1),V(X+2.6+i*.09,-H/2+1.1,Z+.8),V(X+2.45+i*.09,top-1.2,Z+.25)],c);
-lamp.color.set(rgb)}
+const r=H*.125;part('fan',1.6,0,0);for(let i=0;i<3;i++)fan(-X-.2,(1-i)*H*.3,0,r,'y');part('fan',-1.6,0,0);fan(X+.2,H/2-.85,.1,.5,'y');
+for(let i=0;i<6;i++){const o=i*.06;cable([V(X+2.7+o,sh,Z+.4),V(X+2.78+o,sh+.5,Z+.75),V(X+2.62+o*.5,top-1.1-o,Z+.5),V(X+2.5,top-1.1-o,Z+.2)])}
+cable([V(X+gl*.8,sh,.2),V(X+gl*.85,gy-.5,.65),V(X+gl*.75,gy,Z+1.33)]);
+if(!rain){lamp.color.set($('rgb').value);lamp2.color.set($('rgb').value)}}
 const G=L('Fortnite|420|330;Valorant|750|520;Counter-Strike 2|520|400;Apex Legends|300|300;Call of Duty : Warzone|220|230;Rocket League|600|450;GTA V Enhanced|190|190;Cyberpunk 2077|140|180;Red Dead Redemption 2|140|180;Minecraft (sans shaders)|900|600','a b');
 function draw(){const list=check(),al=$('al');bad=new Set(list.map(x=>x.k));for(const k in P){$('n_'+k).textContent=get(k).n;const e=encodeURIComponent((k==='cpu'||k==='gpu'?'':P[k][0]+' ')+get(k).n);$('l_'+k).innerHTML='Prix : '+SHOPS.map(x=>`<a target="_blank" rel="noopener" href="${x[1]+e}">${x[0]}</a>`).join('')}
 al.innerHTML=list.length?'':'<p>✅ Tout est compatible.</p>';
