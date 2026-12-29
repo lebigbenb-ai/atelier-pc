@@ -45,6 +45,9 @@ with sync_playwright() as p:
     q.type('4070')
     g.locator('#d_gpu .res button').first.click()
     r['recherche'] = '4070' in E("get('gpu').n")
+    E("at('gpu','RTX 5070')")
+    r['prix_releve'] = E("cost('gpu',P.gpu[1].findIndex(o=>o.n==='RTX 5070'))===PRICE_SRC.items['RTX 5070'].h.at(-1)[1]")
+    r['historique_prix'] = E("$('l_gpu').textContent.includes('LaBonneConfig')")
     print('ms par réglage:', E("(()=>{const t=performance.now();draw();return Math.round(performance.now()-t)})()"))
     b.close()
 r['sans_erreur'] = not errs
