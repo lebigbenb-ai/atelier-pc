@@ -1,12 +1,56 @@
-name: Tests
-on: [push]
+name: Tests et déploiement
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  test:
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
-      - run: python tests/test_atelier.py
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Tests automatisés
+        run: npx playwright test
+        continue-on-error: true
+      - name: Rapport (échoue si un test critique échoue)
+        run: node tests/report.js
+      - name: Conserver le rapport HTML et les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: |
+            playwright-report/
+            test-results/
+            RAPPORT.md
+          retention-days: 30
+      - name: Préparer le site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: rsync -a --exclude='.git*' --exclude=node_modules --exclude=tests --exclude=tools --exclude=test-results --exclude=playwright-report --exclude='package*.json' --exclude=playwright.config.js --exclude=RAPPORT.md --exclude=_site ./ _site/
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploiement:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

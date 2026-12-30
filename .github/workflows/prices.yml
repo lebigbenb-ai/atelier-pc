@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
+  actions: write
 jobs:
   maj:
     runs-on: ubuntu-latest
@@ -25,5 +25,5 @@ jobs:
             git add prices.js
             git commit -m "Mise à jour des prix (Indice LaBonneConfig, CC BY 4.0)"
             git push
-            gh api -X POST "repos/${{ github.repository }}/pages/builds"
+            gh workflow run tests.yml --ref main
           fi
